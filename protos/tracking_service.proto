@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package vop.mot.track_service;
+
+
+message VideoInfo
+{
+  string video_url = 1;
+}
+
+message Rect {
+  int32 xmin = 1;
+  int32 ymin = 2;
+  int32 xmax = 3;
+  int32 ymax = 4;
+}
+
+// mot_res: tracking results, each box is [tracking_id, class, confidence, xmin, ymin, xmax, ymax]
+// mot_res: { 'boxes':
+//       [
+//               [  1. ,  0. ,   0.97011739, xmin, ymin, xmax, ymax],
+//               [  2. ,  0. ,   0.95880991, xmin, ymin, xmax, ymax],
+//               [  3. ,  0. ,   0.9529016 , xmin, ymin, xmax, ymax]
+//       ],
+// }
+// reid_res: re-identification results, not always present (sent every 10 frames from the pipeline)
+// reid_res: {
+//   'features': [ [reid_embedding], [reid_embedding], [reid_embedding] ],
+//   'qualities': [0.5656989219265928, 0.8417725024135629, 0.6964695330793451],
+//   'rects': [
+//       [ track_id, 0, xmin, ymin, xmax, ymax]
+//       [ track_id, 0, xmin, ymin, xmax, ymax]
+//       [ track_id, 0, xmin, ymin, xmax, ymax]
+//    ]
+// }
+// attr_res: person attribute results for each tracked object
+// attr_res: {
+//   'output': [
+//           ['Male', 'Age18-60', 'Front', 'Glasses: False', 'Hat: False', 'HoldObjectsInFront: False', 'No bag', 'Upper: ShortSleeve', 'Lower:  Trousers', 'No boots'],
+//           ['Male', 'Age18-60', 'Side', 'Glasses: True', 'Hat: False', 'HoldObjectsInFront: False', 'No bag', 'Upper: ShortSleeve UpperLogo', 'Lower:  Trousers', ' No boots'],
+//           ['Male', 'Age18-60', 'Front', 'Glasses: False', 'Hat: False', 'HoldObjectsInFront: False', 'No bag', 'Upper: ShortSleeve', 'Lower:  Trousers', 'No boots' ]
+//    ]
+// }
+
+enum PersonAge {
+  Young = 0;  // under 18
+  Middle = 1; // 18-60
+  Elder = 2;  // over 60
+}
+
+message PersonAttribute {
+  bool is_male = 1;
+  PersonAge age_range = 2;
+  bool is_face_front = 3;
+  bool with_glasses = 4;
+  bool with_hat = 5;
+  bool upper_ware_short_sleeve = 6;
+  bool upper_ware_with_logo = 7;
+}
+
+message StrackInfo {
+  int32 track_id = 1;
+  Rect crop_rect_in_frame = 2;
+  bytes crop_image = 3;
+  int32 crop_height = 4;
+  int32 crop_width = 5;
+  float reid_quality = 6;
+  repeated float reid_feature = 7;
+  PersonAttribute attribute = 8;
+}
+
+message FrameResult
+{
+  int32 pipeline_id = 1;
+  int32 frame_id = 2;
+  repeated StrackInfo strack_infos = 3;
+  string message = 4;
+}
+
+message PipelineResult
+{
+  int32 pipeline_id = 1;
+  string message = 2;
+}
+
+message TrackResult
+{
+  FrameResult frame_result = 1;
+  PipelineResult pipeline_result = 2;
+}
+
+service TrackingService
+{
+  rpc Track(VideoInfo) returns (stream TrackResult) {}
+}
+

@@ -1,0 +1,31 @@
+crop_thresh: 0.5
+attr_thresh: 0.5
+kpt_thresh: 0.2
+visual: False
+warmup_frame: 0
+
+DET:
+  model_dir: https://models.bddet.net/pipeline/mot_ppyoloe_l_36e_pipeline.zip
+  batch_size: 1
+
+MOT:
+  model_dir: https://models.bddet.net/pipeline/mot_ppyoloe_l_36e_pipeline.zip
+  tracker_config: /app/tracking_service/det/deploy/pipeline/config/tracker_config.yml
+  batch_size: 1
+  skip_frame_num: -1 # preferably no more than 3
+  enable: True
+
+KPT:
+  model_dir: https://models.bddet.net/pipeline/dark_hrnet_w32_256x192.zip
+  batch_size: 8
+
+ATTR:
+  model_dir: https://models.bddet.net/pipeline/PPHGNet_small_person_attribute_954_infer.zip
+  batch_size: 8
+  enable: True
+
+REID:
+  model_dir:  https://models.bddet.net/pipeline/reid_model.zip
+  batch_size: 16
+  enable: True
+

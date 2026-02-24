@@ -1,0 +1,11 @@
+venv
+.idea
+__pycache__
+*.log
+.DS_Store
+.env
+# SpecStory explanation file
+.specstory/.what-is-this.md
+.specstory
+.cursorindexingignore
+.editorconfig
