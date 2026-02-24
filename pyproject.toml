@@ -3,6 +3,7 @@ name = "tracking_service"
 version = "0.1.0"
 description = "Multi-object tracking gRPC service"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.8"
 dependencies = [
     "grpcio>=1.48.0",
